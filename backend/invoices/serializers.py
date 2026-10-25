@@ -1,0 +1,34 @@
+from rest_framework import serializers
+from .models import InvoiceItem, Invoice
+
+
+class InvoiceItemSerializer(serializers.ModelSerializer):
+    class Meta:
+        model=InvoiceItem
+        fields='__all__'
+        read_only_fields = ("invoice",)
+
+class InvoiceSerializer(serializers.ModelSerializer):
+    # related_name="items" lets us access related invoice items using invoice.items.all() menas simply we needs the multiple items also in json so we get it using the realted name  without it, Django uses invoice.invoiceitem_set.all() by default.
+    items = InvoiceItemSerializer(many=True)    
+    class Meta:
+        model=Invoice
+        fields='__all__'
+        
+        
+    def create(self, validated_data):
+        # Extract the items list and remove it from invoice data.
+        items_data=validated_data.pop("items")
+        # Create and save the invoice using the remaining data.
+        invoice=Invoice.objects.create(**validated_data)
+        # Loop through each item and save it linked to the invoice.
+        for item_data in items_data:
+            InvoiceItem.objects.create(invoice=invoice,**item_data) 
+        # Return the created invoice object.
+        return invoice
+        
+    
+# 1. is_valid() validates the incoming data.
+# 2. save() checks whether the serializer already has an object.
+# 3. If it's a new object, DRF calls create(validated_data).
+# 4. Your custom create() saves the invoice and its items.
