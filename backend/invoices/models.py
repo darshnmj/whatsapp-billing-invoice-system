@@ -10,6 +10,10 @@ class Invoice(models.Model):
     
     id=models.UUIDField(primary_key=True,default=uuid.uuid4,editable=False)
     
+    @property
+    def total(self):
+        return sum(item.subtotal for item in self.items.all())
+    
     def __str__(self):
         return self.invoice_number
     
@@ -22,7 +26,14 @@ class InvoiceItem(models.Model):
 
     id=models.UUIDField(primary_key=True,default=uuid.uuid4,editable=False)
 
+    @property
+    def subtotal(self):
+        return self.quantity * self.unit_price
+    
+    
+    
     def __str__(self):
         return self.item_name
+    
     
     

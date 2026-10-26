@@ -3,6 +3,10 @@ from .models import InvoiceItem, Invoice
 
 
 class InvoiceItemSerializer(serializers.ModelSerializer):
+    # DRF encounters subtotal = serializers.ReadOnlyField() and reads item.subtotal.
+    # Python executes the property method and returns quantity * unit_price.
+    
+    subtotal = serializers.ReadOnlyField()
     class Meta:
         model=InvoiceItem
         fields='__all__'
@@ -10,6 +14,8 @@ class InvoiceItemSerializer(serializers.ModelSerializer):
 
 class InvoiceSerializer(serializers.ModelSerializer):
     # related_name="items" lets us access related invoice items using invoice.items.all() menas simply we needs the multiple items also in json so we get it using the realted name  without it, Django uses invoice.invoiceitem_set.all() by default.
+
+    total=serializers.ReadOnlyField()
     items = InvoiceItemSerializer(many=True)    
     class Meta:
         model=Invoice
