@@ -12,6 +12,18 @@ class InvoiceItemSerializer(serializers.ModelSerializer):
         fields='__all__'
         read_only_fields = ("invoice",)
 
+    def validate_quantity(self,value):
+        if value < 0:
+            raise serializers.ValidationError("Quantity must be greater than zero.")
+        return value
+
+            
+    def validate_unit_price(self,value):
+        if value < 0:
+            raise serializers.ValidationError("Price cannot be negative.")
+        return value
+    
+    
 class InvoiceSerializer(serializers.ModelSerializer):
     # related_name="items" lets us access related invoice items using invoice.items.all() menas simply we needs the multiple items also in json so we get it using the realted name  without it, Django uses invoice.invoiceitem_set.all() by default.
 
