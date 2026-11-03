@@ -3,6 +3,10 @@ from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from .models import Payment
 from .serializers import PaymentSerializer
+from django.http import HttpResponse
+from .utils import generate_invoice_qr
+from invoices.models import Invoice
+from io import BytesIO
 
 @api_view(['GET','POST'])
 def PaymentView(request):
@@ -28,3 +32,25 @@ def PaymentView(request):
     
     
 #  total_paid=sum(p.amount for p in invoice.payments.all())    # and here the payments is the realted name for the realtionship 
+
+
+@api_view(['GET'])
+def InvoiceQRView(request,invoice_id):
+    try:
+        invoice=Invoice.objects.get(id=invoice_id)
+    except(Invoice.DoesNotExist):
+        return Response(
+            {"error": "Invoice not found"},
+            status=400
+        )
+    
+    qr=generate_invoice_qr(invoice)
+    buffer=BytesIO()
+    qr.save(buffer,format='PNG')
+
+    return HttpResponse(
+        buffer.getvalue(),
+        content_type='image/png'
+    )
+
+    
