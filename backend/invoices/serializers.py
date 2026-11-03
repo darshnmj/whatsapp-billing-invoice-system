@@ -28,7 +28,12 @@ class InvoiceSerializer(serializers.ModelSerializer):
     # related_name="items" lets us access related invoice items using invoice.items.all() menas simply we needs the multiple items also in json so we get it using the realted name  without it, Django uses invoice.invoiceitem_set.all() by default.
 
     total=serializers.ReadOnlyField()
-    items = InvoiceItemSerializer(many=True)    
+    items = InvoiceItemSerializer(many=True)   
+    
+    customer_name=serializers.CharField(
+        source='customer.name',
+        read_only=True
+    ) 
     class Meta:
         model=Invoice
         fields='__all__'
