@@ -1,6 +1,8 @@
 from urllib.parse import urlencode
 from django.conf import settings
 
+import razorpay
+
 import qrcode
 
 def generate_upi_qr(upi_link):
@@ -40,3 +42,27 @@ def generate_invoice_qr(invoice):
 # upi://pay?pa=merchant%40upi&pn=Darshan+Store&am=1500.00&cu=INR&tn=Invoice+INV001
 
 # upi://pay? is the standard UPI payment URI format used to initiate UPI payments.
+
+client=razorpay.Client(
+    auth=(
+        settings.RAZORPAY_KEY_ID,
+        settings.RAZORPAY_KEY_SECRET
+    )
+)
+
+def create_razorpay_order(invoice):
+    amount_in_paise=int(invoice.total * 100)
+
+    order_data={
+        'amount' : amount_in_paise,
+        'currency' : 'INR',
+        'receipt' : invoice.invoice_number,
+        'notes' : {
+            'invoice_id' : str(invoice.id),
+            'customer_name' : invoice.customer.name
+        }
+    }
+    
+    order=client.order.create(data=order_data)
+
+    return order 

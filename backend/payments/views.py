@@ -4,9 +4,10 @@ from rest_framework.response import Response
 from .models import Payment
 from .serializers import PaymentSerializer
 from django.http import HttpResponse
-from .utils import generate_invoice_qr
+from .utils import generate_invoice_qr,create_razorpay_order
 from invoices.models import Invoice
 from io import BytesIO
+from django.conf import settings
 
 @api_view(['GET','POST'])
 def PaymentView(request):
@@ -77,5 +78,34 @@ def VerifyPaymentView(request,payment_id):
 
     return Response(
         {"message": "Payment verified successfully"}, 
+        status=200
+    )
+    
+@api_view(['POST'])
+def CreateRazorpayOrderView(request,invoice_id):
+    try:
+        invoice=Invoice.objects.get(id=invoice_id)
+    except Invoice.DoesNotExist:
+        return Response(
+            {"error": "Invoice not found"},
+            status=400
+        )
+    
+    if invoice.is_paid :
+        return Response(
+            {"error": "Invoice is already paid"},
+            status=400
+        )
+    
+    order=create_razorpay_order(invoice)
+    
+    return Response(
+        {
+            'order_id' : order['id'],
+            'key_id' : settings.RAZORPAY_KEY_ID,
+            'amount' : order['amount'],
+            'currency' : order['currency'],
+            'invoice_id' : str(invoice.id)
+        },
         status=200
     )

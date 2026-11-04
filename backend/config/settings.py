@@ -132,3 +132,6 @@ MEDIA_ROOT = BASE_DIR / 'media'
 
 MERCHANT_UPI_ID = "testshop@upi"
 MERCHANT_NAME = "Aradhana Collection"
+
+RAZORPAY_KEY_ID = "rzp_test_Tw00gyLcbT9bYO"
+RAZORPAY_KEY_SECRET = "njjcpZYgW87AKAgUS258NqQy"
