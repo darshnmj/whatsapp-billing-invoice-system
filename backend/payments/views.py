@@ -21,7 +21,10 @@ def PaymentView(request):
             payment=serializer.save()
             
             invoice=payment.invoice
-            total_paid=sum(p.amount for p in invoice.payments.all())    
+            # total_paid=sum(p.amount for p in invoice.payments.all())    
+            total_paid=sum(
+                p.amount for p in invoice.payments.filter(verified=True)
+                )    
             invoice.is_paid=total_paid >= invoice.total
             invoice.save(update_fields=['is_paid'])
 
@@ -53,4 +56,26 @@ def InvoiceQRView(request,invoice_id):
         content_type='image/png'
     )
 
+@api_view(['POST'])
+def VerifyPaymentView(request,payment_id):
+    try:
+        payment=Payment.objects.get(id=payment_id)
+    except Invoice.DoesNotExist :
+        return Response(
+            {"error": "Payment not found"},
+            status=400
+        )
+    payment.verified=True
+    payment.save()
     
+    invoice=payment.invoice
+    total=sum(
+        p.amount for p in invoice.payments.filter(verified=True)
+    )
+    invoice.is_paid = total > invoice.total
+    invoice.save(update_fields=['is_paid'])
+
+    return Response(
+        {"message": "Payment verified successfully"}, 
+        status=200
+    )
