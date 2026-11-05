@@ -4,7 +4,7 @@ from rest_framework.response import Response
 from .models import Payment
 from .serializers import PaymentSerializer
 from django.http import HttpResponse
-from .utils import generate_invoice_qr,create_razorpay_order
+from .utils import generate_invoice_qr,create_razorpay_order,verify_razorpay_payment
 from invoices.models import Invoice
 from io import BytesIO
 from django.conf import settings
@@ -99,6 +99,14 @@ def CreateRazorpayOrderView(request,invoice_id):
     
     order=create_razorpay_order(invoice)
     
+    Payment.objects.create(
+        invoice=invoice,
+        amount=invoice.total,
+        method='razorpay',
+        razorpay_order_id=order['id'],
+        verified=False
+    )
+    
     return Response(
         {
             'order_id' : order['id'],
@@ -107,5 +115,64 @@ def CreateRazorpayOrderView(request,invoice_id):
             'currency' : order['currency'],
             'invoice_id' : str(invoice.id)
         },
+        status=200
+    )
+    
+@api_view(['POST'])
+def VerifyRazorpayPaymentView(request):
+    order_id=request.data.get('razorpay_order_id')
+    payment_id=request.data.get('razorpay_payment_id')
+    signature=request.data.get('razorpay_signature')
+
+    if not all([order_id,payment_id,signature]):
+        return Response(
+            {"error": "Missing payment details"},
+            status=400
+        )
+    
+    try:
+        payment=Payment.objects.get(
+            razorpay_order_id=order_id,
+            method='razorpay'
+        )
+        
+    except Payment.DoesNotExist:
+        return Response(
+            {"error": "Payment record not found"},
+            status=404
+        )
+    
+    if payment.verified:
+        return Response(
+            {"message": "Payment already verified"},
+            status=200
+        )
+    
+    is_valid=verify_razorpay_payment(
+        order_id,
+        payment_id,
+        signature
+    )
+    
+    if not is_valid:
+        return Response(
+            {"error": "Invalid payment signature"},
+            status=400
+        )
+    
+    payment.razorpay_payment_id=payment_id
+    payment.verified=True
+    payment.save()
+    
+    invoice=payment.invoice
+    
+    total_paid=sum(
+        p.amount for p in invoice.payments.filter(verified=True)
+    )
+    invoice.is_paid=total_paid>invoice.total
+    invoice.save(update_fields=['is_paid'])
+    
+    return Response(
+        {"message": "Payment verified successfully"},
         status=200
     )

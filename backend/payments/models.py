@@ -8,6 +8,7 @@ class Payment(models.Model):
         ('cash','Cash'),
         ('upi','UPI'),
         ('card','Card'),
+        ("razorpay", "Razorpay"),
     ]
     
     invoice=models.ForeignKey(Invoice,on_delete=models.PROTECT,related_name='payments')
@@ -15,6 +16,20 @@ class Payment(models.Model):
     method=models.CharField(max_length=10 ,choices=Payment_method)
     created=models.DateTimeField(auto_now_add=True)
     verified=models.BooleanField(default=False)
+    
+    razorpay_order_id=models.CharField(
+        max_length=100,
+        unique=True,
+        null=True,
+        blank=True
+    )
+    
+    razorpay_payment_id=models.CharField(
+        max_length=100,
+        unique=True,
+        null=True,
+        blank=True
+    )
 
     id=models.UUIDField(primary_key=True, default=uuid.uuid4,editable=False)
 

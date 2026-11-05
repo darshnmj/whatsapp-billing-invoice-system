@@ -66,3 +66,19 @@ def create_razorpay_order(invoice):
     order=client.order.create(data=order_data)
 
     return order 
+
+
+def verify_razorpay_payment(order_id,payment_id,signature):
+
+    params={
+        'razorpay_order_id':order_id,
+        'razorpay_payment_id':payment_id,
+        'razorpay_signature':signature
+    }
+    
+    try:
+        client.utility.verify_payment_signature(params)
+        return True
+    except razorpay.errors.SignatureVerificationError:
+        return False
+    
