@@ -7,4 +7,5 @@ urlpatterns = [
     path('payments/<uuid:payment_id>/verify/',views.VerifyPaymentView,name='verify-payment'),
     path('invoices/<uuid:invoice_id>/razorpay-order/',views.CreateRazorpayOrderView,name='creare-razopay-order'),
     path('payments/razorpay/verify/',views.VerifyRazorpayPaymentView,name='verify-razorpay-payment-view'),
+    path('payments/razorpay/webhook/',views.RazorpayWebhookView,name='razorpay-webhook-view'),
 ]

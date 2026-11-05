@@ -135,3 +135,5 @@ MERCHANT_NAME = "Aradhana Collection"
 
 RAZORPAY_KEY_ID = "rzp_test_Tw00gyLcbT9bYO"
 RAZORPAY_KEY_SECRET = "njjcpZYgW87AKAgUS258NqQy"
+
+RAZORPAY_WEBHOOK_SECRET = "MyRazorpayWebhook@secret123"

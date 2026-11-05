@@ -31,6 +31,18 @@ class Payment(models.Model):
         blank=True
     )
 
+    status_choice = [
+        ('pending', 'Pending'),
+        ('success', 'Success'),
+        ('failed', 'Failed'),
+    ]
+
+    status = models.CharField(
+        max_length=10,
+        choices=status_choice,
+        default='pending'
+    )
+
     id=models.UUIDField(primary_key=True, default=uuid.uuid4,editable=False)
 
     def __str__(self):

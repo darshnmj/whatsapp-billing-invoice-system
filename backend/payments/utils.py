@@ -82,3 +82,13 @@ def verify_razorpay_payment(order_id,payment_id,signature):
     except razorpay.errors.SignatureVerificationError:
         return False
     
+def verify_razorpay_webhook(payload,signature):
+    try:
+        client.utility.verify_webhook_signature(
+            payload,
+            signature,
+            settings.RAZORPAY_WEBHOOK_SECRET
+        )
+        return True
+    except razorpay.errors.SignatureVerificationErorr:
+        return False

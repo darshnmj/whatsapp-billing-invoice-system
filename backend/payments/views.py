@@ -4,10 +4,11 @@ from rest_framework.response import Response
 from .models import Payment
 from .serializers import PaymentSerializer
 from django.http import HttpResponse
-from .utils import generate_invoice_qr,create_razorpay_order,verify_razorpay_payment
+from .utils import generate_invoice_qr,create_razorpay_order,verify_razorpay_payment,verify_razorpay_webhook
 from invoices.models import Invoice
 from io import BytesIO
 from django.conf import settings
+import json
 
 @api_view(['GET','POST'])
 def PaymentView(request):
@@ -174,5 +175,67 @@ def VerifyRazorpayPaymentView(request):
     
     return Response(
         {"message": "Payment verified successfully"},
+        status=200
+    )
+    
+@api_view(['POST'])
+def RazorpayWebhookView(request):
+    payload=request.body.decode('utf-8')
+    signature=request.headers.get('X-Razorpay-Signature')
+
+    if not signature :
+        return Response({"error": "Missing signature"},status=400 )
+    
+    if not verify_razorpay_webhook(payload,signature):
+        return Response({"error": "Invalid signature"}, status=400)
+    
+    data=json.loads(payload)
+    event=data.get('event')
+    
+    if event in ['payment.captured','payment.failed']:
+        payment_data=data['payload']['payment']['entity']
+        order_id=payment_data['order_id']
+        payment_id=payment_data['id']
+
+        try:
+            payment=Payment.objects.get(
+                razorpay_order_id=order_id,
+                method='razorpay'
+            )
+        except Payment.DoesNotExist:
+            return Response(
+                {"error": "Payment record not found"},
+                status=400
+            )
+            
+        #successfull payment
+        if event=='payment.captured':
+            razorpay_amount=payment_data['amount']
+            expected_amount=int(payment.amount*100)
+
+            if razorpay_amount != expected_amount:
+                return Response(
+                    {"error": "Payment amount mismatch"},
+                    status=400
+                )
+                
+            payment.razorpay_payment_id=payment_id
+            payment.status='success'
+            payment.verified=True
+            payment.save()
+
+            invoice=payment.invoice
+            total_paid=sum(p.amount for p in invoice.payments.filter(verified=True))
+            invoice.is_paid=total_paid >= invoice.total
+            invoice.save(update_fields=['is_paid'])
+
+        #failed payments
+        elif event=='payment.failed':
+            if payment.status != 'success':
+                payment.status='failed'
+                payment.save(update_fields=['status'])
+            
+    return Response(
+        {"message": "Webhook received"},
         status=200
     )
