@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     'customers.apps.CustomersConfig',
     'invoices.apps.InvoicesConfig',
     'payments.apps.PaymentsConfig',
+    'whatsapp.apps.WhatsappConfig',
     
 ]
 
@@ -137,3 +138,8 @@ RAZORPAY_KEY_ID = "rzp_test_Tw00gyLcbT9bYO"
 RAZORPAY_KEY_SECRET = "njjcpZYgW87AKAgUS258NqQy"
 
 RAZORPAY_WEBHOOK_SECRET = "MyRazorpayWebhook@secret123"
+
+
+WHATSAPP_ACCESS_TOKEN="EAAPmvV1fod4BS2ZAcGtnqGdoNPBJxBCzd9dIZCnpOvnjUsGQuZBKD3liszgIXVrxNc6BI6srqO9oFs4yeb6bBmZCqnIN0Xu1EnotwZB3CgG6RGIgOFoGXFZBcR0YYGfBte3EwmqwTdoY93dTxRJjPaB0kvCetgS2YDxhtTbfWEClbgrenWRXJqqrklho0zJGQjDFMCXQWFCTZCCODHWZBGP3ZB0QbLCysrnZCEIFz4AkqP7vfg2kUzSOfXLZBsoJOXGnhZB6885fOoETmywuD5zZARkZCxZBAZDZD"
+WHATSAPP_PHONE_NUMBER_ID=1377301242141680
+WHATSAPP_BUSINESS_ACCOUNT_ID=1114197864873879
